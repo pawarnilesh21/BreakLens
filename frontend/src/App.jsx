@@ -1,6 +1,8 @@
 import { Routes, Route } from 'react-router-dom';
+
 import Navbar from './components/Navbar';
 import Analyzer from './pages/Analyzer';
+import Report from './pages/Report';
 
 const App = () => {
   return (
@@ -11,7 +13,16 @@ const App = () => {
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
 
         <Routes>
-          <Route path="/" element={<Analyzer />} />
+
+          <Route
+            path="/"
+            element={<Analyzer />}
+          />
+
+          <Route
+            path="/report/:id"
+            element={<Report />}
+          />
 
           <Route
             path="/history"
@@ -19,14 +30,16 @@ const App = () => {
           />
 
           <Route
-            path="/report/:id"
-            element={<h1>Comparison Report</h1>}
+            path="*"
+            element={
+              <div className="flex min-h-96 items-center justify-center">
+                <h1 className="text-2xl font-semibold text-slate-400">
+                  404 - Page Not Found
+                </h1>
+              </div>
+            }
           />
 
-          <Route
-            path="*"
-            element={<h1>Page Not Found</h1>}
-          />
         </Routes>
 
       </main>
