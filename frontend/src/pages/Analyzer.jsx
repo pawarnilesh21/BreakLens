@@ -109,7 +109,14 @@ const Analyzer = () => {
 
       const data = await analyzeChanges(payload);
 
-      navigate(`/report/${data.report._id}`);
+      if (!data.saved) {
+        navigate('/report/unsaved', {
+            state: { report: data.report },
+        });
+        return;
+        }
+
+        navigate(`/report/${data.report._id}`);
     } catch (err) {
       setError(err.message);
     } finally {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
 import AIInsights from '../components/AIInsights';
+import { Link, useParams, useLocation } from 'react-router-dom';
 import {
   ArrowLeft,
   CalendarDays,
@@ -15,43 +15,58 @@ import ReportSummary from '../components/ReportSummary';
 import FindingsTable from '../components/FindingsTable';
 import { getReportById } from '../services/api';
 
-const Report = () => {
+const Report = () => {  
+
   const { id } = useParams();
+const location = useLocation();
 
-  const [report, setReport] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+const isTemporary = id === 'unsaved';
+const temporaryReport = location.state?.report;
 
-  useEffect(() => {
-    let ignore = false;
+const [result, setResult] = useState(null);
 
-    const fetchReport = async () => {
-      try {
-        setLoading(true);
-        setError('');
+useEffect(() => {
+  if (isTemporary) return;
 
-        const data = await getReportById(id);
+  let ignore = false;
 
-        if (!ignore) {
-          setReport(data.report);
-        }
-      } catch (err) {
-        if (!ignore) {
-          setError(err.message);
-        }
-      } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
+  const fetchReport = async () => {
+    try {
+      const data = await getReportById(id);
+
+      if (!ignore) {
+        setResult({
+          id,
+          report: data.report,
+          error: '',
+        });
       }
-    };
+    } catch (err) {
+      if (!ignore) {
+        setResult({
+          id,
+          report: null,
+          error: err.message,
+        });
+      }
+    }
+  };
 
-    fetchReport();
+  fetchReport();
 
-    return () => {
-      ignore = true;
-    };
-  }, [id]);
+  return () => {
+    ignore = true;
+  };
+}, [id, isTemporary]);
+
+const currentResult = result?.id === id ? result : null;
+
+const report = isTemporary
+  ? temporaryReport
+  : currentResult?.report;
+
+const loading = !isTemporary && !currentResult;
+const error = isTemporary ? '' : currentResult?.error;
 
   // Loading state
   if (loading) {
@@ -95,13 +110,13 @@ const Report = () => {
 
       {/* Navigation */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <Link
-          to="/"
-          className="flex items-center gap-2 text-sm text-slate-400 transition hover:text-white"
-        >
-          <ArrowLeft size={16} />
-          Back to Analyzer
-        </Link>
+            <Link
+            to="/history"
+            className="flex items-center gap-2 text-sm text-slate-400 transition hover:text-white"
+            >
+            <ArrowLeft size={16} />
+            Back to History
+            </Link>
 
         <Link
           to="/"
@@ -111,7 +126,13 @@ const Report = () => {
           New Analysis
         </Link>
       </div>
-
+      {/* Unsaved report warning */}
+        {!report._id && (
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-400">
+            Comparison generated successfully but could not be saved.
+            Report history and AI insights are unavailable.
+        </div>
+        )}
       {/* Report heading */}
       <div className="flex flex-wrap items-center justify-between gap-4">
 
@@ -127,8 +148,10 @@ const Report = () => {
           <div className="mt-3 flex items-center gap-2 text-sm text-slate-400">
             <CalendarDays size={16} />
 
-            {new Date(report.createdAt).toLocaleString()}
-          </div>
+            {report.createdAt
+            ? new Date(report.createdAt).toLocaleString()
+            : 'Temporary report'}
+        </div>
         </div>
 
         <StatusBadge status={report.status} />
@@ -150,7 +173,7 @@ const Report = () => {
         </div>
 
         <p className="mt-1 text-sm text-slate-400">
-          Frontend components impacted by API changes.
+          Registered frontend components affected by API compatibility issues.
         </p>
 
         {report.affectedComponents.length > 0 ? (
@@ -172,11 +195,13 @@ const Report = () => {
 
       </section>
 
-                {/* AI Compatibility Insights */}
-            <AIInsights key={report._id} report={report} />
-
-            {/* Detailed findings */}
+               {/* Detailed findings */}
             <FindingsTable findings={report.findings} />
+
+            {/* AI Compatibility Insights */}
+            {report._id && (
+            <AIInsights key={report._id} report={report} />
+)}
 
     </div>
   );
