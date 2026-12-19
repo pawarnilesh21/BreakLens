@@ -1,5 +1,5 @@
 import express from 'express';
-
+import { getAIInsights } from '../controllers/aiController.js';
 import {
   createReport,
   getReports,
@@ -16,5 +16,8 @@ router.get('/', getReports);
 
 // Get a specific report
 router.get('/:id', getReportById);
+
+// Generate or retrieve AI insights
+router.post('/:id/insights', getAIInsights);
 
 export default router;
