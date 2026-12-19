@@ -108,8 +108,13 @@ export const generateAIInsights = async (report) => {
   }
 
   if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+
+    console.error('Groq HTTP Status:', response.status);
+    console.error('Groq Error Code:', data.error?.code);
+
     throw new Error('Failed to generate AI insights.');
-  }
+    }
 
   let parsedInsights;
 

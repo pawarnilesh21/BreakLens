@@ -53,11 +53,11 @@ export const getAIInsights = async (req, res, next) => {
     try {
       insights = await generateAIInsights(report);
     } catch {
-      return res.status(502).json({
-        success: false,
-        message: 'Unable to generate AI insights. Please try again.',
-      });
-    }
+        return res.status(502).json({
+            success: false,
+            message: 'Unable to generate AI insights. Please try again.',
+        });
+        }
 
     // Store insights in MongoDB
     try {
