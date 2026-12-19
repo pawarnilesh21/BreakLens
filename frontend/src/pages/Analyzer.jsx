@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import { RotateCcw, ScanSearch } from 'lucide-react';
 import JsonEditor from '../components/JsonEditor';
-
+import RequirementForm from '../components/RequirementForm';
 const Analyzer = () => {
   const [title, setTitle] = useState('');
   const [baseline, setBaseline] = useState('');
   const [candidate, setCandidate] = useState('');
-
+  const [requirements, setRequirements] = useState([]);
   const handleClear = () => {
-    setTitle('');
-    setBaseline('');
-    setCandidate('');
-  };
+  setTitle('');
+  setBaseline('');
+  setCandidate('');
+  setRequirements([]);
+};
 
   return (
     <div className="space-y-7">
@@ -77,6 +78,12 @@ const Analyzer = () => {
         />
 
       </div>
+
+        {/* Component Requirements */}
+        <RequirementForm
+        requirements={requirements}
+        onChange={setRequirements}
+        />
 
       {/* Analyze button */}
       <div className="flex justify-end">
