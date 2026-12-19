@@ -9,12 +9,21 @@ export const createReport = async (req, res, next) => {
 
     if (typeof title !== 'string' || !title.trim()) {
       return res.status(400).json({
+        success: false,
         message: 'Report title is required',
+      });
+    }
+
+    if (title.trim().length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: 'Report title cannot exceed 100 characters',
       });
     }
 
     if (!Array.isArray(requirements)) {
       return res.status(400).json({
+        success: false,
         message: 'Requirements must be an array',
       });
     }
@@ -36,6 +45,7 @@ export const createReport = async (req, res, next) => {
         typeof rule.required !== 'boolean'
       ) {
         return res.status(400).json({
+          success: false,
           message: 'Invalid component requirement',
         });
       }
@@ -44,6 +54,7 @@ export const createReport = async (req, res, next) => {
 
       if (registeredFields.has(key)) {
         return res.status(400).json({
+          success: false,
           message: 'Duplicate component requirement',
         });
       }
@@ -71,6 +82,7 @@ export const createReport = async (req, res, next) => {
     } catch (error) {
       if (error instanceof TypeError || error instanceof RangeError) {
         return res.status(400).json({
+          success: false,
           message: error.message,
         });
       }
@@ -78,16 +90,36 @@ export const createReport = async (req, res, next) => {
       throw error;
     }
 
-    const report = await Report.create({
-      title,
+    const reportData = {
+      title: title.trim(),
       requirements: normalizedRequirements,
       ...result,
-    });
+    };
 
-    res.status(201).json({
+    // Save report to MongoDB
+    let report;
+
+    try {
+      report = await Report.create(reportData);
+    } catch (error) {
+      if (error instanceof mongoose.Error.ValidationError) {
+        throw error;
+      }
+
+      return res.status(200).json({
+        success: true,
+        saved: false,
+        message: 'Comparison generated but could not be saved.',
+        report: reportData,
+      });
+    }
+
+    return res.status(201).json({
       success: true,
+      saved: true,
       report,
     });
+
   } catch (error) {
     next(error);
   }
@@ -105,6 +137,7 @@ export const getReports = async (req, res, next) => {
       success: true,
       reports,
     });
+
   } catch (error) {
     next(error);
   }
@@ -117,6 +150,7 @@ export const getReportById = async (req, res, next) => {
 
     if (!mongoose.isObjectIdOrHexString(id)) {
       return res.status(400).json({
+        success: false,
         message: 'Invalid report ID',
       });
     }
@@ -125,6 +159,7 @@ export const getReportById = async (req, res, next) => {
 
     if (!report) {
       return res.status(404).json({
+        success: false,
         message: 'Report not found',
       });
     }
@@ -133,6 +168,7 @@ export const getReportById = async (req, res, next) => {
       success: true,
       report,
     });
+
   } catch (error) {
     next(error);
   }
