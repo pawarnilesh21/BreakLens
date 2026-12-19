@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-
+import AIInsights from '../components/AIInsights';
 import {
   ArrowLeft,
   CalendarDays,
@@ -172,8 +172,11 @@ const Report = () => {
 
       </section>
 
-      {/* Detailed findings */}
-      <FindingsTable findings={report.findings} />
+                {/* AI Compatibility Insights */}
+            <AIInsights key={report._id} report={report} />
+
+            {/* Detailed findings */}
+            <FindingsTable findings={report.findings} />
 
     </div>
   );

@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Analyzer from './pages/Analyzer';
 import Report from './pages/Report';
+import History from './pages/History';
 
 const App = () => {
   return (
@@ -26,7 +27,7 @@ const App = () => {
 
           <Route
             path="/history"
-            element={<h1>Report History</h1>}
+            element={<History />}
           />
 
           <Route

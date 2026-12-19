@@ -28,3 +28,9 @@ export const getReports = () => {
 export const getReportById = (id) => {
   return request(`${BASE_URL}/${id}`);
 };
+
+export const getAIInsights = (id) => {
+  return request(`${BASE_URL}/${id}/insights`, {
+    method: 'POST',
+  });
+};
