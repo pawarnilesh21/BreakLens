@@ -45,19 +45,19 @@ be affected and how to resolve compatibility issues.
 
 ### API Analyzer
 
-![API Analyzer](docs/screenshots/analyzer.png)
+![API Analyzer](docs/screenshots/1.png)
 
 ### Compatibility Report
 
-![Compatibility Report](docs/screenshots/report.png)
+![Compatibility Report](docs/screenshots/3.png)
 
 ### AI Compatibility Insights
 
-![AI Insights](docs/screenshots/ai-insights.png)
+![AI Insights](docs/screenshots/4.png)
 
 ### Report History
 
-![Report History](docs/screenshots/history.png)
+![Report History](docs/screenshots/5.png)
 
 ## Technology Stack
 
